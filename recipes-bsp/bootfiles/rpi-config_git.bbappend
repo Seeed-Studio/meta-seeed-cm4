@@ -15,6 +15,19 @@ SEEED_VC4DTBO:raspberrypi5 = "vc4-kms-v3d"
 # order. Distro choices (KMS overlay, USB mode, which UART gets the console
 # and which Bluetooth) stay in each layer's own rpi-config append.
 #
+# Keep overlay names dot-free and the lines short: the firmware uses a
+# dotted name verbatim (no .dtbo appended), and a 36-character dtoverlay
+# line was seen to be skipped (checked with dtdebug=1).
+#
+# pcie_tperst_clk_ms (a CM4 base DT parameter) holds PERST# for that many
+# ms after the PCIe reference clock starts. seeed-linux-dtoverlays'
+# install script sets it for R100x/R110x since ac2b698 (crash when
+# booting from an SSD), raised to 1000 in 485d20f. The rest of 485d20f
+# (pci=nomsi, pci=noaer, nvme_core.default_ps_max_latency_us=0) is left
+# out: a Phison E13T NVMe on R110x ran at full Gen2 x1 speed, idle and
+# across 5 reboots and 3 cold boots without any of it (2026-11-26), and
+# pciex1/pciex1_no_l0s only exist on BCM2712.
+#
 # spi0 (GPIO7-11) is left off on R100x: the V1.1 board routes GPIO8-11 to
 # UART4 (RS485_3) and its TPM sits on spi1 via the reComputer-R100x
 # overlay. On the Pi 5 based boards spi=on has no use either.
@@ -33,8 +46,8 @@ SEEED_VC4DTBO:raspberrypi5 = "vc4-kms-v3d"
 # without such a transform.
 SEEED_RETERMINAL_OVERLAY ??= "reTerminal,tp_rotate=1,addr=0x38"
 
-SEEED_BOARD_CONFIG_R100X = "dtparam=i2c_arm=on dtoverlay=reComputer-R100x"
-SEEED_BOARD_CONFIG_R110X = "dtparam=spi=on dtparam=i2c_arm=on dtoverlay=reComputer-R110x"
+SEEED_BOARD_CONFIG_R100X = "dtparam=pcie_tperst_clk_ms=1000 dtparam=i2c_arm=on dtoverlay=reComputer-R100x"
+SEEED_BOARD_CONFIG_R110X = "dtparam=spi=on dtparam=pcie_tperst_clk_ms=1000 dtparam=i2c_arm=on dtoverlay=reComputer-R110x"
 SEEED_BOARD_CONFIG_R2X = "dtoverlay=reComputer-R2x-base"
 SEEED_BOARD_CONFIG_R22 = "dtoverlay=reComputer-R22"
 SEEED_BOARD_CONFIG_RETERMINAL = "dtparam=spi=on dtoverlay=i2c3,pins_4_5 dtoverlay=${SEEED_RETERMINAL_OVERLAY}"
