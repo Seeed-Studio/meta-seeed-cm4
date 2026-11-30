@@ -14,10 +14,13 @@ LIC_FILES_CHKSUM = "file://${UNPACKDIR}/${LICENSE_FILE};md5=263ee034adc02556d59a
 
 FW_PATH = "${UNPACKDIR}/hailo8_fw.${PV}.bin"
 
+# The firmware and LICENSE are fetched as plain files into UNPACKDIR.
+S = "${UNPACKDIR}"
+
 do_install() {
 	# Stores hailo8_fw.bin in the rootfs under /usr/lib/firmware/hailo
 	install -d ${D}/usr/lib/firmware/hailo
-	install -m 0755 ${FW_PATH} ${D}/usr/lib/firmware/hailo/hailo8_fw.bin
+	install -m 0644 ${FW_PATH} ${D}/usr/lib/firmware/hailo/hailo8_fw.bin
 }
 
 FILES:${PN} += "/usr/lib /usr/lib/* /usr/lib/firmware/hailo/hailo8_fw*"
